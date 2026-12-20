@@ -1,0 +1,281 @@
+<Window x:Class="GameStore.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Game Store"
+        Width="1320" Height="800" MinWidth="1100" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="14">
+
+    <Window.Resources>
+        <!-- Вигляд одного рядка гри в центральному списку -->
+        <DataTemplate x:Key="GameRowTemplate">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,12,0">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource RowTitle}"/>
+                    <TextBlock Text="{Binding SubtitleText}" Style="{StaticResource RowSub}"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="{Binding PriceText}" Style="{StaticResource RowPrice}"/>
+                    <TextBlock Text="{Binding StockText}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource RowStock}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding KeysAvailable}" Value="0">
+                                        <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <!-- Панель деталей вибраної гри -->
+        <DataTemplate x:Key="GameDetailsTemplate">
+                    <StackPanel>
+                        <TextBlock Text="ДЕТАЛІ" Style="{StaticResource SectionLabel}"/>
+                        <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="Bold"
+                                   TextWrapping="Wrap" Margin="0,0,0,6"/>
+                        <TextBlock Text="{Binding Description}"
+                                   TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"/>
+
+                        <!-- Жанри -->
+                        <ItemsControl ItemsSource="{Binding Genres}" Margin="0,14,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Chip}">
+                                        <TextBlock Text="{Binding}" FontSize="12"/>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,8,0,14"/>
+
+                        <UniformGrid Columns="2">
+                            <StackPanel Margin="0,0,0,12"><TextBlock Style="{StaticResource FieldLabel}" Text="Видавець"/><TextBlock Style="{StaticResource FieldValue}" Text="{Binding Publisher}"/></StackPanel>
+                            <StackPanel Margin="0,0,0,12"><TextBlock Style="{StaticResource FieldLabel}" Text="Розробник"/><TextBlock Style="{StaticResource FieldValue}" Text="{Binding Developer}"/></StackPanel>
+                            <StackPanel Margin="0,0,0,12"><TextBlock Style="{StaticResource FieldLabel}" Text="Дата виходу"/><TextBlock Style="{StaticResource FieldValue}" Text="{Binding ReleaseDateText}"/></StackPanel>
+                            <StackPanel Margin="0,0,0,12"><TextBlock Style="{StaticResource FieldLabel}" Text="Вікові обмеження"/><TextBlock Style="{StaticResource FieldValue}" Text="{Binding AgeRating}"/></StackPanel>
+                            <StackPanel Margin="0,0,0,12"><TextBlock Style="{StaticResource FieldLabel}" Text="Базова ціна"/><TextBlock Style="{StaticResource FieldValue}" Text="{Binding PriceText}"/></StackPanel>
+                            <StackPanel Margin="0,0,0,12"><TextBlock Style="{StaticResource FieldLabel}" Text="Статус"/><TextBlock Style="{StaticResource FieldValue}" Text="{Binding StatusText}"/></StackPanel>
+                        </UniformGrid>
+
+                        <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,2,0,14"/>
+
+                        <TextBlock Text="КЛЮЧІ" Style="{StaticResource SectionLabel}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding KeysAvailable}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}"/>
+                                <TextBlock Text="доступно" Style="{StaticResource FieldLabel}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{Binding KeysSold}" FontSize="24" FontWeight="Bold"/>
+                                <TextBlock Text="продано" Style="{StaticResource FieldLabel}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{Binding KeysBlocked}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource MutedBrush}"/>
+                                <TextBlock Text="заблоковано" Style="{StaticResource FieldLabel}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,16,0,14"/>
+
+                        <TextBlock Text="СИСТЕМНІ ВИМОГИ" Style="{StaticResource SectionLabel}"/>
+                        <TextBlock Text="{Binding SystemRequirements}" TextWrapping="Wrap"/>
+                    </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="340"/>
+            </Grid.ColumnDefinitions>
+
+            <!--ЛІВА ПАНЕЛЬ: меню-->
+            <Border Grid.Column="0" Margin="0,0,12,0" Padding="12"
+                    Background="{StaticResource CardBrush}"
+                    BorderBrush="{StaticResource LineBrush}"
+                    BorderThickness="1" CornerRadius="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="8,4,8,8">
+                        <TextBlock Text="GAME STORE" FontSize="18" FontWeight="Bold"/>
+                        <TextBlock Text="Облік ключів активації" FontSize="12"
+                                   Foreground="{StaticResource MutedBrush}"/>
+                    </StackPanel>
+
+                    <ListBox Grid.Row="1" x:Name="NavList"
+                             Style="{StaticResource PlainListBox}"
+                             ItemContainerStyle="{StaticResource NavItem}"
+                             SelectedIndex="0">
+                        <ListBoxItem Content="Ігри"/>
+                        <ListBoxItem Content="Ключі активації"/>
+                        <ListBoxItem Content="Покупці"/>
+                        <ListBoxItem Content="Продажі"/>
+                        <ListBoxItem Content="Поставки"/>
+                        <ListBoxItem Content="Постачальники"/>
+                        <ListBoxItem Content="Видавці"/>
+                        <ListBoxItem Content="Розробники"/>
+                        <ListBoxItem Content="Жанри"/>
+                        <ListBoxItem Content="Платформи"/>
+                        <ListBoxItem Content="Статистика"/>
+                        <ListBoxItem Content="Звіти"/>
+                    </ListBox>
+
+                    <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                        <Button Content="Оформити продаж" Style="{StaticResource BtnPrimary}" Margin="0,0,0,8" Click="OpenSaleButton_Click"/>
+                        <Button Content="Прийняти поставку" Style="{StaticResource Btn}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!--ЦЕНТР: список-->
+            <Border Grid.Column="1" Margin="0,0,12,0" Padding="20"
+                    Background="{StaticResource CardBrush}"
+                    BorderBrush="{StaticResource LineBrush}"
+                    BorderThickness="1" CornerRadius="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Заголовок -->
+                    <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                        <TextBlock x:Name="PageTitle" Text="Ігри" FontSize="26" FontWeight="Bold"/>
+                        <TextBlock x:Name="PageSubtitle" Text="Завантаження…" FontSize="13"
+                                   Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+
+                    <!-- Пошук -->
+                    <Grid Grid.Row="1">
+                        <TextBox x:Name="SearchBox" Style="{StaticResource InputBox}"
+                                 ToolTip="Enter — перейти до наступного знайденого рядка"/>
+                        <TextBlock x:Name="SearchPlaceholder" Text="Пошук…" Margin="16,0,0,0"
+                                   VerticalAlignment="Center" IsHitTestVisible="False"
+                                   Foreground="{StaticResource MutedBrush}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+
+                    <!-- Сортування / фільтр -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,14">
+                        <Button x:Name="SortButton" Content="Сортування: Назва ↑"
+                                Style="{StaticResource Btn}" Margin="0,0,8,0"
+                                Click="SortButton_Click"/>
+                        <Popup x:Name="SortPopup" PlacementTarget="{Binding ElementName=SortButton}"
+                               Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                            <Border Margin="0,6,0,0" Padding="6" MinWidth="240"
+                                    Background="{StaticResource CardBrush}"
+                                    BorderBrush="{StaticResource LineBrush}"
+                                    BorderThickness="1" CornerRadius="0">
+                                <ListBox x:Name="SortList" Style="{StaticResource PlainListBox}"
+                                         ItemContainerStyle="{StaticResource NavItem}"/>
+                            </Border>
+                        </Popup>
+                        <Button x:Name="FilterButton" Content="Накласти фільтр" Style="{StaticResource Btn}"
+                                Margin="0,0,8,0" Click="FilterButton_Click"/>
+                        <Button x:Name="ResetFilterButton" Content="Зняти фільтр" Style="{StaticResource Btn}"
+                                Click="ResetFilterButton_Click"/>
+                    </StackPanel>
+
+                    <!-- Список: дані надходять з БД (ItemsSource задається в коді) -->
+                    <ListBox Grid.Row="3" x:Name="ItemsList"
+                             Style="{StaticResource PlainListBox}"
+                             ItemContainerStyle="{StaticResource MatchRowItem}"/>
+
+                    <!-- Нижня панель дій -->
+                    <Border Grid.Row="4" Margin="0,12,0,0" Padding="0,14,0,0"
+                            BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="AddButton" Content="Додати" Style="{StaticResource BtnPrimary}"
+                                    MinWidth="110" Margin="0,0,8,0" Click="AddButton_Click"/>
+                            <Button x:Name="EditButton" Content="Редагувати" Style="{StaticResource Btn}"
+                                    MinWidth="110" Margin="0,0,8,0" Click="EditButton_Click"/>
+                            <Button x:Name="DeleteButton" Content="Видалити" Style="{StaticResource BtnDanger}"
+                                    MinWidth="110" Click="DeleteButton_Click"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!--ПРАВА ПАНЕЛЬ: деталі вибраного елемента-->
+            <Border Grid.Column="2" Padding="20"
+        Background="{StaticResource CardBrush}"
+        BorderBrush="{StaticResource LineBrush}"
+        BorderThickness="1" CornerRadius="0">
+
+                <!-- Оборачиваем всё в Grid, чтобы прижать кнопку к низу -->
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <!-- Сюда пойдут детали (занимают всё свободное место) -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Сюда пойдет кнопка (занимает место только под свой размер) -->
+                    </Grid.RowDefinitions>
+
+                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ContentControl x:Name="DetailsHost"
+                            Content="{Binding SelectedItem, ElementName=ItemsList}"/>
+                    </ScrollViewer>
+
+                    <!-- НАША НОВАЯ УМНАЯ КНОПКА -->
+                    <Button Grid.Row="1" x:Name="ContextActionButton" 
+                Style="{StaticResource BtnPrimary}" 
+                Margin="0,16,0,0" 
+                Visibility="Collapsed" 
+                Click="ContextActionButton_Click"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!--Нижній рядок стану-->
+        <TextBlock Grid.Row="1" x:Name="StatusText" Margin="4,10,0,0" FontSize="12"
+                   Foreground="{StaticResource MutedBrush}"
+                   Text="● Підключення до БД…"/>
+    </Grid>
+</Window>

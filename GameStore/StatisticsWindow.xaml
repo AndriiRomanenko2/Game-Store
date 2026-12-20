@@ -1,0 +1,141 @@
+<Window x:Class="GameStore.StatisticsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Статистика" Width="1240" Height="760" MinWidth="980" MinHeight="560"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="14">
+
+    <Window.Resources>
+        <!-- Таблиця результатів у темній темі -->
+        <Style x:Key="StatHeader" TargetType="DataGridColumnHeader">
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridColumnHeader">
+                        <Border Background="{StaticResource Card2Brush}"
+                                BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="0,0,0,1" Padding="12,10">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="StatCell" TargetType="DataGridCell">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="Transparent" Padding="12,9">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="StatRow" TargetType="DataGridRow">
+            <Setter Property="Background" Value="Transparent"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource Card2Brush}"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="310"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Перелік статистик -->
+        <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource LineBrush}"
+                BorderThickness="1" Padding="12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="СТАТИСТИКА" Style="{StaticResource SectionLabel}" Margin="10,6,0,10"/>
+                <ListBox Grid.Row="1" x:Name="StatList" Style="{StaticResource PlainListBox}"
+                         ItemContainerStyle="{StaticResource NavItem}" DisplayMemberPath="Title"/>
+            </Grid>
+        </Border>
+
+        <!-- Результат -->
+        <Border Grid.Column="2" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource LineBrush}"
+                BorderThickness="1" Padding="22">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0">
+                    <TextBlock x:Name="TitleText" FontSize="24" FontWeight="Bold"/>
+                    <TextBlock x:Name="DescText" Foreground="{StaticResource MutedBrush}"
+                               TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <TextBlock x:Name="AggText" Foreground="{StaticResource AccentBrush}"
+                               FontSize="12" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                </StackPanel>
+
+                <!-- Період і критерій вибірки -->
+                <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,18,0,16">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,18,6">
+                        <TextBlock Text="Період:" VerticalAlignment="Center" Margin="0,0,10,0"
+                                   Foreground="{StaticResource MutedBrush}"/>
+                        <TextBox x:Name="FromBox" Style="{StaticResource InputBox}" Width="130"/>
+                        <TextBlock Text="—" VerticalAlignment="Center" Margin="10,0,10,0"
+                                   Foreground="{StaticResource MutedBrush}"/>
+                        <TextBox x:Name="ToBox" Style="{StaticResource InputBox}" Width="130"/>
+                        <Button x:Name="RefreshButton" Content="Оновити" Style="{StaticResource Btn}"
+                                Margin="12,0,0,0" Click="Refresh_Click"/>
+                        <TextBlock x:Name="PeriodHint" VerticalAlignment="Center" Margin="14,0,0,0"
+                                   Foreground="{StaticResource MutedBrush}" FontSize="12"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="CriterionPanel" Orientation="Horizontal" Margin="0,0,0,6"
+                                Visibility="Collapsed">
+                        <TextBlock Text="Критерій:" VerticalAlignment="Center" Margin="0,0,10,0"
+                                   Foreground="{StaticResource MutedBrush}"/>
+                        <ComboBox x:Name="CriterionCombo" Width="190" VerticalAlignment="Center"
+                                  DisplayMemberPath="Label" SelectedValuePath="Criterion"
+                                  SelectionChanged="CriterionCombo_SelectionChanged"/>
+                    </StackPanel>
+                </WrapPanel>
+
+                <DataGrid Grid.Row="2" x:Name="ResultGrid"
+                          Background="Transparent" BorderThickness="0"
+                          AutoGenerateColumns="True" IsReadOnly="True"
+                          CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False"
+                          HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="{StaticResource LineBrush}"
+                          RowBackground="Transparent" SelectionMode="Single" RowHeaderWidth="0"
+                          ColumnHeaderStyle="{StaticResource StatHeader}"
+                          CellStyle="{StaticResource StatCell}"
+                          RowStyle="{StaticResource StatRow}"
+                          AutoGeneratingColumn="ResultGrid_AutoGeneratingColumn"/>
+
+                <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,12,0,0">
+                    <TextBlock x:Name="RowsText" Foreground="{StaticResource MutedBrush}" FontSize="12"/>
+                    <TextBlock x:Name="ErrorText" Foreground="{StaticResource DangerBrush}"
+                               FontSize="12" Margin="14,0,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

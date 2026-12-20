@@ -1,0 +1,123 @@
+<Window x:Class="GameStore.SaleWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Оформлення продажу" Width="600" Height="740" MinWidth="520" MinHeight="560"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="14">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Оформлення продажу" FontSize="22" FontWeight="Bold" Margin="0,0,0,16"/>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,10,0">
+
+                <!-- ПОКУПЕЦЬ -->
+                <TextBlock Text="Покупець" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <TextBox x:Name="CustomerSearchBox" Style="{StaticResource InputBox}" Margin="0,0,0,6"
+                         ToolTip="Почніть вводити ім'я або email для пошуку..." 
+                         TextChanged="CustomerSearchBox_TextChanged"/>
+
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="CustomerBox" Grid.Column="0" Style="{StaticResource DarkCombo}"
+                              DisplayMemberPath="Text" SelectedValuePath="Id"/>
+                    <Button x:Name="AddCustomerButton" Grid.Column="1" Content="+" 
+                            ToolTip="Додати нового покупця"
+                            Style="{StaticResource BtnPrimary}" Margin="6,0,0,0" 
+                            Padding="12,0,12,0" FontSize="18" Click="AddCustomer_Click"/>
+                </Grid>
+
+                <!-- ГРА -->
+                <TextBlock Text="Гра" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <TextBox x:Name="GameSearchBox" Style="{StaticResource InputBox}" Margin="0,0,0,6"
+                         ToolTip="Почніть вводити назву гри для пошуку..." 
+                         TextChanged="GameSearchBox_TextChanged"/>
+
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="GameBox" Grid.Column="0" Style="{StaticResource DarkCombo}"
+                              DisplayMemberPath="Display" SelectedValuePath="Id"/>
+                    <Button x:Name="AddGameButton" Grid.Column="1" Content="+" 
+                            ToolTip="Додати нову гру"
+                            Style="{StaticResource BtnPrimary}" Margin="6,0,0,0" 
+                            Padding="12,0,12,0" FontSize="18" Click="AddGame_Click"/>
+                </Grid>
+
+                <!-- ПЛАТФОРМА -->
+                <TextBlock Text="Платформа" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <ComboBox x:Name="PlatformBox" Style="{StaticResource DarkCombo}"
+                          DisplayMemberPath="Display" SelectedValuePath="Id" Margin="0,0,0,16"/>
+
+                <Grid Margin="0,0,0,18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Знижка, %" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="DiscountBox" Style="{StaticResource InputBox}" Text="0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Спосіб оплати" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <ComboBox x:Name="MethodBox" Style="{StaticResource DarkCombo}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Підсумок -->
+                <Border Background="{StaticResource Card2Brush}" BorderBrush="{StaticResource LineBrush}"
+                        BorderThickness="1" Padding="18">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Ціна без знижки" Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Grid.Column="1" x:Name="PriceText" Text="—" HorizontalAlignment="Right"/>
+
+                        <TextBlock Grid.Row="1" Text="Знижка" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,0"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="DiscountText" Text="—"
+                                   HorizontalAlignment="Right" Margin="0,6,0,0"/>
+
+                        <TextBlock Grid.Row="2" Text="До сплати" FontSize="18" FontWeight="SemiBold" Margin="0,14,0,0"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="TotalText" Text="—" FontSize="22"
+                                   FontWeight="Bold" HorizontalAlignment="Right" Margin="0,12,0,0"/>
+                    </Grid>
+                </Border>
+
+                <TextBlock Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0"
+                           Text="Ключ підбирається автоматично: спочатку той, що раніше спливає. Код ключа буде в чеку після оплати."/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <TextBlock Grid.Row="2" x:Name="ErrorText" Foreground="{StaticResource DangerBrush}"
+                   TextWrapping="Wrap" Margin="0,10,0,0"/>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Скасувати" Style="{StaticResource Btn}" Margin="0,0,8,0" IsCancel="True"/>
+            <Button x:Name="PayButton" Content="Оплатити" Style="{StaticResource BtnPrimary}"
+                    MinWidth="130" IsEnabled="False" Click="Pay_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

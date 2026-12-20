@@ -1,0 +1,81 @@
+<Window x:Class="GameStore.ReportsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Звіти" Width="760" Height="720" MinWidth="620" MinHeight="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="14">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,16">
+            <TextBlock Text="Звіти" FontSize="24" FontWeight="Bold"/>
+            <TextBlock Text="Документи формуються у форматі PDF і відкриваються автоматично."
+                       Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,10,0">
+
+                <!-- 1. Чек -->
+                <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource LineBrush}"
+                        BorderThickness="1" Padding="20" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Чек про продаж" FontSize="17" FontWeight="SemiBold"/>
+                        <TextBlock Text="Гра, платформа, ключ активації, ціна, знижка та сума до сплати для обраного продажу."
+                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,14"/>
+                        <ComboBox x:Name="SaleBox" Style="{StaticResource DarkCombo}"
+                                  DisplayMemberPath="Text" SelectedValuePath="Id" Margin="0,0,0,12"/>
+                        <Button Content="Сформувати чек" Style="{StaticResource BtnPrimary}"
+                                HorizontalAlignment="Left" Click="Receipt_Click"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. Звіт про продажі -->
+                <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource LineBrush}"
+                        BorderThickness="1" Padding="20" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Звіт про продажі за період" FontSize="17" FontWeight="SemiBold"/>
+                        <TextBlock Text="Перелік продажів з сумою та прибутком, підсумки: кількість, виручка, прибуток, середній чек."
+                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,14"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <TextBlock Text="Період:" VerticalAlignment="Center" Margin="0,0,10,0"
+                                       Foreground="{StaticResource MutedBrush}"/>
+                            <TextBox x:Name="FromBox" Style="{StaticResource InputBox}" Width="130"/>
+                            <TextBlock Text="—" VerticalAlignment="Center" Margin="10,0,10,0"
+                                       Foreground="{StaticResource MutedBrush}"/>
+                            <TextBox x:Name="ToBox" Style="{StaticResource InputBox}" Width="130"/>
+                            <TextBlock Text="дд.мм.рррр; порожньо — весь час" VerticalAlignment="Center"
+                                       Margin="14,0,0,0" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+                        </StackPanel>
+                        <Button Content="Сформувати звіт" Style="{StaticResource BtnPrimary}"
+                                HorizontalAlignment="Left" Click="SalesReport_Click"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. Накладна -->
+                <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource LineBrush}"
+                        BorderThickness="1" Padding="20" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Приймальна накладна поставки" FontSize="17" FontWeight="SemiBold"/>
+                        <TextBlock Text="Постачальник, дата, перелік ігор з кількістю та ціною, загальна вартість, місце для підписів."
+                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,14"/>
+                        <ComboBox x:Name="SupplyBox" Style="{StaticResource DarkCombo}"
+                                  DisplayMemberPath="Text" SelectedValuePath="Id" Margin="0,0,0,12"/>
+                        <Button Content="Сформувати накладну" Style="{StaticResource BtnPrimary}"
+                                HorizontalAlignment="Left" Click="Invoice_Click"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <TextBlock Grid.Row="2" x:Name="StatusText" TextWrapping="Wrap" Margin="0,10,0,0"
+                   Foreground="{StaticResource MutedBrush}" FontSize="12"/>
+    </Grid>
+</Window>

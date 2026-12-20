@@ -1,0 +1,100 @@
+<Window x:Class="GameStore.SupplyWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Приймання поставки" Width="820" Height="820" MinWidth="680" MinHeight="560"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="14">
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Приймання поставки" FontSize="22" FontWeight="Bold" Margin="0,0,0,16"/>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,10,0">
+
+                <!-- Шапка накладної -->
+                <TextBlock Text="НАКЛАДНА" Style="{StaticResource SectionLabel}"/>
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Margin="0,0,0,14">
+                        <TextBlock Text="Постачальник *" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="SupplierBox" Style="{StaticResource DarkCombo}"
+                                DisplayMemberPath="Text" SelectedValuePath="Id"/>
+                            <Button x:Name="AddSupplierButton" Grid.Column="1" Content="+"
+                        ToolTip="Додати нового постачальника"
+                        Style="{StaticResource BtnPrimary}" Margin="6,0,0,0"
+                        Padding="12,0,12,0" FontSize="18" Click="AddSupplier_Click"/>
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,0,14">
+                        <TextBlock Text="Номер накладної *" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="InvoiceBox" Style="{StaticResource InputBox}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Margin="0,0,0,14">
+                        <TextBlock Text="Дата поставки *  (дд.мм.рррр)" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="DateBox" Style="{StaticResource InputBox}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,14">
+                        <TextBlock Text="Статус оплати *" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <ComboBox x:Name="PaymentBox" Style="{StaticResource DarkCombo}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Grid.ColumnSpan="3" Margin="0,0,0,14">
+                        <TextBlock Text="Коментар" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <TextBox x:Name="CommentBox" Style="{StaticResource InputBox}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Партії ключів (додаються з коду) -->
+                <TextBlock Text="ПАРТІЇ КЛЮЧІВ" Style="{StaticResource SectionLabel}" Margin="0,8,0,8"/>
+                <StackPanel x:Name="BatchesPanel"/>
+
+                <Button x:Name="AddBatchButton" Content="+ Додати ще партію" Style="{StaticResource Btn}"
+                        HorizontalAlignment="Left" Click="AddBatch_Click"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <TextBlock Grid.Row="2" x:Name="ErrorText" Foreground="{StaticResource DangerBrush}"
+                   TextWrapping="Wrap" Margin="0,10,0,0"/>
+
+        <Grid Grid.Row="3" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock x:Name="TotalText" Text="Усього ключів: 0" FontWeight="SemiBold"
+                       VerticalAlignment="Center"/>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Content="Скасувати" Style="{StaticResource Btn}" Margin="0,0,8,0" IsCancel="True"/>
+                <Button x:Name="SaveButton" Content="Прийняти поставку" Style="{StaticResource BtnPrimary}"
+                        MinWidth="160" Click="Save_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
