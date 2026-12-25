@@ -1,16 +1,7 @@
--- =====================================================================
--- Інформаційна система «Магазин комп'ютерних ігор»
--- Повний скрипт: видалення старих таблиць + створення схеми + довідкові
--- дані (платформи) + індекси.
--- Можна запускати повторно (дублікатів не буде).
--- УВАГА: усі наявні дані в цих таблицях буде видалено!
--- =====================================================================
-
 BEGIN;
 
--- ---------------------------------------------------------------------
 -- 0. Видалення старих таблиць
--- ---------------------------------------------------------------------
+
 DROP TABLE IF EXISTS
     Sales,
     Activation_Keys,
@@ -25,9 +16,9 @@ DROP TABLE IF EXISTS
     Publishers
 CASCADE;
 
--- ---------------------------------------------------------------------
+
 -- 1. Видавці
--- ---------------------------------------------------------------------
+
 CREATE TABLE Publishers (
     publisher_id  SERIAL PRIMARY KEY,
     name          VARCHAR(100) NOT NULL,
@@ -37,9 +28,9 @@ CREATE TABLE Publishers (
     founded_date  DATE CHECK (founded_date BETWEEN DATE '1850-01-01' AND CURRENT_DATE)
 );
 
--- ---------------------------------------------------------------------
+
 -- 2. Розробники
--- ---------------------------------------------------------------------
+
 CREATE TABLE Developers (
     developer_id SERIAL PRIMARY KEY,
     name         VARCHAR(100) NOT NULL UNIQUE,
@@ -47,18 +38,18 @@ CREATE TABLE Developers (
     founded_date DATE CHECK (founded_date BETWEEN DATE '1850-01-01' AND CURRENT_DATE)
 );
 
--- ---------------------------------------------------------------------
+
 -- 3. Жанри
--- ---------------------------------------------------------------------
+
 CREATE TABLE Genres (
     genre_id    SERIAL PRIMARY KEY,
     name        VARCHAR(50) NOT NULL UNIQUE,
     description TEXT
 );
 
--- ---------------------------------------------------------------------
+
 -- 4. Платформи (довідник, менеджер може додавати нові через програму)
--- ---------------------------------------------------------------------
+
 CREATE TABLE Platforms (
     platform_id   SERIAL PRIMARY KEY,
     name          VARCHAR(50) NOT NULL UNIQUE,
@@ -66,9 +57,9 @@ CREATE TABLE Platforms (
         CHECK (platform_type IN ('ПК', 'Консоль'))
 );
 
--- ---------------------------------------------------------------------
+
 -- 5. Ігри
--- ---------------------------------------------------------------------
+
 CREATE TABLE Games (
     game_id             SERIAL PRIMARY KEY,
     publisher_id        INT NOT NULL,
@@ -87,9 +78,9 @@ CREATE TABLE Games (
         REFERENCES Developers (developer_id) ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
--- ---------------------------------------------------------------------
+
 -- 6. Жанри ігор (зв'язок «багато до багатьох»)
--- ---------------------------------------------------------------------
+
 CREATE TABLE Game_Genres (
     game_id  INT NOT NULL,
     genre_id INT NOT NULL,
@@ -100,9 +91,9 @@ CREATE TABLE Game_Genres (
         REFERENCES Genres (genre_id) ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
--- ---------------------------------------------------------------------
+
 -- 7. Постачальники
--- ---------------------------------------------------------------------
+
 CREATE TABLE Suppliers (
     supplier_id    SERIAL PRIMARY KEY,
     company_name   VARCHAR(100) NOT NULL,
@@ -114,9 +105,9 @@ CREATE TABLE Suppliers (
     address        VARCHAR(200)
 );
 
--- ---------------------------------------------------------------------
+
 -- 8. Поставки (загальна вартість не зберігається, вона обчислюється через SUM)
--- ---------------------------------------------------------------------
+
 CREATE TABLE Supplies (
     supply_id      SERIAL PRIMARY KEY,
     supplier_id    INT NOT NULL,
@@ -129,9 +120,9 @@ CREATE TABLE Supplies (
         REFERENCES Suppliers (supplier_id) ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
--- ---------------------------------------------------------------------
+
 -- 9. Покупці
--- ---------------------------------------------------------------------
+
 CREATE TABLE Customers (
     customer_id   SERIAL PRIMARY KEY,
     nickname      VARCHAR(50) NOT NULL,
@@ -143,9 +134,9 @@ CREATE TABLE Customers (
     phone         VARCHAR(20)
 );
 
--- ---------------------------------------------------------------------
+
 -- 10. Ключі активації
--- ---------------------------------------------------------------------
+
 CREATE TABLE Activation_Keys (
     key_id         SERIAL PRIMARY KEY,
     game_id        INT NOT NULL,
@@ -165,9 +156,9 @@ CREATE TABLE Activation_Keys (
         REFERENCES Platforms (platform_id) ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
--- ---------------------------------------------------------------------
+
 -- 11. Продажі (1 ключ = 1 продаж)
--- ---------------------------------------------------------------------
+
 CREATE TABLE Sales (
     sale_id            SERIAL PRIMARY KEY,
     customer_id        INT NOT NULL,
@@ -184,9 +175,9 @@ CREATE TABLE Sales (
         REFERENCES Activation_Keys (key_id) ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
--- ---------------------------------------------------------------------
+
 -- Початкові дані довідника платформ
--- ---------------------------------------------------------------------
+
 INSERT INTO Platforms (name, platform_type) VALUES
     ('Steam',            'ПК'),
     ('Epic Games Store', 'ПК'),
@@ -199,9 +190,9 @@ INSERT INTO Platforms (name, platform_type) VALUES
     ('Nintendo',         'Консоль')
 ON CONFLICT (name) DO NOTHING;
 
--- ---------------------------------------------------------------------
+
 -- Індекси для пошуку, фільтрації та статистик
--- ---------------------------------------------------------------------
+
 CREATE INDEX idx_games_title         ON Games (title);
 CREATE INDEX idx_games_publisher     ON Games (publisher_id);
 CREATE INDEX idx_games_developer     ON Games (developer_id);

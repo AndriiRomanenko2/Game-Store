@@ -159,7 +159,7 @@ public static class StatisticsRepository
             "Як поводяться різні вікові групи: скільки покупців, покупок, яка виручка та середній чек.",
             "CASE, COUNT DISTINCT, SUM, AVG",
             $"""
-            SELECT CASE WHEN a.age < 18 THEN 'до 18'
+            SELECT CASE WHEN a.age < 18 THEN '12-17'
                         WHEN a.age < 25 THEN '18-24'
                         WHEN a.age < 35 THEN '25-34'
                         ELSE '35 і більше' END AS "Вікова група",
